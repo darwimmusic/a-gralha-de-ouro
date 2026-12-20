@@ -47,7 +47,9 @@ function jogosDaCasa(T,scene,cam,tone,resultado,mesa,objetos,tempo,efeitos){
   placar.textContent='Você  '+s.p[0]+'     ✦     '+s.nome+'  '+s.p[1];
   info.textContent=msg;
   $('guardar').hidden=!(s.id===3&&!s.fim&&s.banco>0&&s.fase==='vez');
+  document.body.dataset.fim=s.fim?'1':'0';
   btn.hidden=s.id!==3&&!s.fim;
+  btn.disabled=s.id===3&&!s.fim&&s.fase!=='vez';
   btn.textContent=s.fim?'Jogar outra vez':'Lançar';
  }
  function encerrar(r){
@@ -61,7 +63,7 @@ function jogosDaCasa(T,scene,cam,tone,resultado,mesa,objetos,tempo,efeitos){
  function sair(){
   if(!s)return;
   if(s.id===3)salvo=s.fim?null:s;
-  mods[s.id]?.sair();s=null;panel.hidden=true;torpor=0;
+  document.body.dataset.fim='0';mods[s.id]?.sair();s=null;panel.hidden=true;torpor=0;
   for(let d of dice)d.position.y=.986
  }
  function entrar(id){

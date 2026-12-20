@@ -76,7 +76,7 @@ function criarRitmo(T,scene,cam,tone,ui){
  });
  let ativo=false,s=null;
  function placar(){
-  const dica=s.modo==='pronto'?'Aperte 1, 2, 3 ou 4 na linha dourada. Segure as notas longas.':
+  const dica=s.modo==='pronto'?'Toque em 1, 2, 3 ou 4 na linha dourada. Segure as notas longas.':
    s.modo==='pausa'?(s.mao?'Segure '+(s.mao.k+1)+' para retomar o gole.':'Jogo pausado. Volte no ritmo da banda.'):
    s.modo==='fim'?(s.p===s.r?'Empate!':s.p>s.r?'Você venceu!':'Bjorn venceu!'):
    'Acerte na linha. Segure até o fim da barra para ganhar mais 3 pontos.';
@@ -232,8 +232,8 @@ function criarRitmo(T,scene,cam,tone,ui){
  function desenhar(){
   const tocando=s.modo==='jogo'&&s.retorno<=0;
   const b=Math.floor(s.t+1e-7);
-  if(s.modo==='pronto')texto('E ou toque para iniciar');
-  else if(s.modo==='pausa')texto(s.mao?'Segure '+(s.mao.k+1)+' para voltar':'E ou toque para voltar');
+  if(s.modo==='pronto')texto(document.body.classList.contains('movel')?'Toque em 1 para iniciar':'E ou toque para iniciar');
+  else if(s.modo==='pausa')texto(s.mao?'Segure '+(s.mao.k+1)+' para voltar':document.body.classList.contains('movel')?'Toque para voltar':'E ou toque para voltar');
   else if(s.retorno>0)texto('Retomando · '+Math.ceil(s.retorno));
   else if(s.mao)texto('Segure '+(s.mao.k+1)+' até o fim','bom');
   else if(tocando&&s.t>=s.ate)texto(b<-3?'No ritmo da banda':b<0?'Prepare-se · '+(-b):b>=16?(s.n<2?'Outra caneca!':'Saúde!'):Math.round(s.bpm)+' bpm');

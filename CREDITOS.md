@@ -8,7 +8,7 @@ Victor definiu o mundo, a ambientação, os jogos, a identidade dos personagens 
 
 - **Estúdio 3D V1** e **Game Studio** para construir e integrar a taverna. O método de trabalho também recebeu influência do EPŌDĒ.
 - **build-game-camera-controls**, **build-game-audio-feedback** e **create-game-vfx** para câmera, som, animações e efeitos de iluminação.
-- **test-playable-web-games** e **ship-web-games** para testes e distribuição no navegador.
+- **build-mobile-threejs-games**, **test-playable-web-games** e **ship-web-games** para testes e distribuição no navegador.
 - **Blender / Cycles** para os mapas de iluminação. **Three.js r186** para renderização em WebGL 2 e **Web Audio** para espacialização, ambiente e efeitos. Testes no Chrome com Playwright.
 - **Suno** e a integração **make-a-song** para a trilha. A análise das gravações usou FFmpeg, NumPy e SciPy.
 

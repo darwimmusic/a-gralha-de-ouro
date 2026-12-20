@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>A Gralha de Ouro · Portfólio interativo de Victor</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>A Gralha de Ouro · Portfólio interativo de Victor</title>
 <meta name="description" content="Entre na taverna medieval de Victor. Desafie os viajantes em cinco jogos e peça uma canção para ver o salão inteiro dançar.">
 <meta name="author" content="Victor">
 <meta property="og:title" content="A Gralha de Ouro · Portfólio interativo de Victor">
@@ -28,7 +28,16 @@ kbd{font:600 12px system-ui;color:#ffd487;border:1px solid #ebbf776e;border-radi
 [hidden]{display:none!important}@media(max-width:700px){#voltar{font-size:15px;gap:5px}#ouro{font-size:18px;gap:6px}#agir{font-size:15px;min-width:185px;padding:0 9px}#dica{font-size:10px;letter-spacing:0}#nota{max-width:260px}#linha{gap:6px}}
 </style></head><body>
 <canvas id="palco" aria-label="Salão da Gralha de Ouro"></canvas>
-<div id="hud"><style>
+<div id="hud"><div id="dedos" hidden>
+ <div id="andar" aria-label="Controle de movimento" role="group">
+  <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="53" stroke="#f5cb80" fill="#1d0f10" fill-opacity=".53"/><circle cx="56" cy="56" r="49" fill="none" stroke="#deae66" stroke-opacity=".54" stroke-dasharray="1 4"/>
+  <g fill="#ffdc98"><path id="seta" d="M56 8l7 11-7-3-7 3z"/><use href="#seta" transform="rotate(90 56 56)"/><use href="#seta" transform="rotate(180 56 56)"/><use href="#seta" transform="rotate(270 56 56)"/></g></svg>
+  <span id="manopla"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffe4ad" d="M16 2 19 13 30 16 19 19 16 30 13 19 2 16 13 13Z"/></svg></span>
+ </div>
+ <button id="centrar" aria-label="Recentrar câmera" title="Recentrar câmera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/><circle cx="12" cy="12" r="1.6"/></svg></button>
+ <button id="disparo">Puxar</button>
+</div>
+<style>
 #roteiro,#faixa,#lugar,#placar,#menu button{font-family:Georgia,serif}
 #roteiro,#som{font-size:16px}#roteiro{border-right:1px solid #cfa36677;padding:6px 14px 6px 0;margin-right:3px}
 #hud #lamp,#hud #fogo,#hud #tempo{display:none}
@@ -121,6 +130,103 @@ body[data-lendo="1"] #hud>nav{display:none}
 <path fill="currentColor" d="M5 57l7-2 3-10 3 10 7 2-7 2-3 10-3-10Zm126 0 7-2 3-10 3 10 7 2-7 2-3 10-3-10ZM42 94l13-39-2-20 13-7 16 3 16-11 11 9 13 11-17-2-9 27-19 14-12-4z"/>
 <path fill="#d8a866" d="M48 82 63 40 88 37 73 53 88 47 70 62 79 60Z"/><circle cx="101" cy="30" r="2.4" fill="#f9de9b"/>
 </symbol></defs></svg>
+<style>
+/* Taverna em telas de toque. O centro da tela continua livre para olhar e jogar. */
+body.movel{--esq:max(12px,env(safe-area-inset-left));--dir:max(12px,env(safe-area-inset-right));--top:max(9px,env(safe-area-inset-top));--baseHUD:max(14px,env(safe-area-inset-bottom));--pad:clamp(96px,min(29vw,29dvh),126px);--pele:linear-gradient(155deg,#3b2419f5,#170d11f5);--borda:1px solid #d3a268b5;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.movel button,.movel a{touch-action:manipulation;min-height:44px;transition:none}
+.movel button:active,.movel button.preso{color:#fff8c1;filter:brightness(1.4)}
+.movel kbd{display:none}
+.movel #hud{background:linear-gradient(#0903079c,transparent 23%,transparent 68%,#09040882)}
+.movel #andar{position:absolute;left:var(--esq);bottom:var(--baseHUD);width:var(--pad);height:var(--pad);touch-action:none;pointer-events:auto;border-radius:50%;opacity:.89}
+#andar svg{width:100%;height:100%;pointer-events:none}
+#manopla{position:absolute;inset:31%;border-radius:50%;background:radial-gradient(circle at 40% 25%,#b2824c,#603413 65%,#351b0d 80%);border:1px solid #ffdfa8;box-shadow:0 4px 12px #180606cc,inset 0 0 0 3px #442108ac;padding:7px;pointer-events:none}
+.movel #andar.anda{opacity:1}.anda #manopla{border-color:white;filter:brightness(1.35)}
+.movel #voltar{top:var(--top);left:var(--esq);height:44px;gap:6px;font-size:clamp(14px,3.8vw,18px);letter-spacing:.2px}
+.movel #voltar svg{width:26px}
+.movel #ouro{right:var(--dir);top:var(--top);height:44px;gap:5px;font-size:16px}
+.movel #ouro svg{width:20px}
+.movel #bolsa{font-size:13px;padding-left:4px}
+.movel #som{width:44px;height:44px;background:#150c10bd;border:var(--borda);border-radius:50%;margin-left:4px}
+.movel #musica{left:var(--esq);top:calc(var(--top) + 45px);max-width:calc(100% - var(--esq) - var(--dir));gap:0;padding:0}
+.movel #musica button{font:14px Georgia;padding:0 5px;min-width:44px}
+.movel #musica>span{display:none}
+.movel #musica #musNext,.movel #musica #musPrev{font:24px/1 Georgia}
+.movel #musica #faixa{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.movel #musica #suave{position:static;padding:0 11px;margin:0;font:13px Georgia;white-space:nowrap}
+.movel #hud nav{position:absolute;left:calc(var(--esq) + var(--pad) + 8px);right:var(--dir);bottom:var(--baseHUD);max-width:none;transform:none;white-space:normal;display:flex;align-items:flex-end;flex-direction:column}
+.movel #linha{flex-flow:row-reverse wrap;gap:6px;margin:0;max-width:100%;justify-content:flex-start}
+.movel #linha button,.movel #jogo button,.movel #centrar,.movel #disparo,.movel #beber{padding:0 14px;min-width:44px;max-width:100%;border-radius:7px;min-height:45px;font:15px/1.15 Georgia,serif;border:var(--borda);background:var(--pele);box-shadow:inset 0 0 0 2px #160b0a70,0 4px 13px #14060966}
+.movel #linha #agir,.movel #disparo,.movel #beber,.movel #jogo #lance{background:linear-gradient(160deg,#8e4c24ee,#48200ff7);border-color:#eebc78;color:#fff2c6}
+.movel #lugar{font-size:17px;text-wrap:balance;line-height:1.16;margin:0 0 7px;text-align:right;letter-spacing:.3px}
+.movel #dica{width:auto!important;max-width:100%;text-align:right;line-height:1.28;font-size:12px;margin-top:6px;color:#fff2d7;text-wrap:balance}
+.movel #dica:empty,.movel #lugar:empty{display:none}
+.movel #fala,.movel #nota{font-size:15px;line-height:1.25;max-width:min(100%,396px);width:fit-content;padding:9px 12px;align-self:flex-end;margin:0 0 8px;white-space:normal}
+.movel #nota{font-size:14px}.movel #falante{font-size:11px}
+.movel[data-andou="1"][data-lugar="-1"] #dica{display:none}
+.movel #cervejaHUD{top:auto;right:var(--dir);bottom:var(--baseHUD);flex-direction:column-reverse;gap:9px;align-items:flex-end}
+.movel #beber,.movel #disparo{min-height:56px;min-width:110px;touch-action:none}
+.movel #cervejaTexto{font-size:14px}.movel #torpor{top:calc(var(--top) + 90px);right:var(--dir)}
+.movel[data-copo="1"] #hud nav{bottom:calc(var(--baseHUD) + 104px)}
+.movel #edital{touch-action:pan-y;overscroll-behavior:contain;padding:var(--top) var(--dir) var(--baseHUD) var(--esq)}
+.movel #folha{width:min(390px,calc(100vw - var(--dir) - var(--esq)))}
+.movel #centrar,.movel #disparo{display:none}
+.movel[data-jogo="1"] :is(#andar,#saldo,#ouro>svg,#bolsa,#musica,#voltar,#recibo){display:none}
+.movel[data-jogo="1"] #hud nav{top:var(--top);right:var(--dir);bottom:auto;left:auto}
+.movel[data-jogo="1"] #linha #agir{width:63px;padding:0;background:var(--pele)}
+.movel[data-jogo="1"] #centrar{display:block;position:absolute;top:var(--top);right:calc(var(--dir) + 69px);width:44px;padding:0}
+.movel[data-jogo="1"] #ouro{right:calc(var(--dir) + 118px)}
+.movel[data-jogo="1"] #dica{position:fixed;left:var(--esq);right:var(--dir);bottom:var(--baseHUD);margin:0;text-align:center;font-size:12px;max-width:none}
+.movel[data-jogo="1"] #nota{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--baseHUD) + 43px)}
+.movel[data-jogo="1"] #jogo,.movel #mesa-real{left:var(--esq);top:var(--top);width:min(325px,calc(100vw - var(--esq) - var(--dir) - 170px));max-width:none;font:14px/1.2 Georgia;padding:9px 10px;min-height:44px;border:var(--borda);background:linear-gradient(130deg,#200f0deb,#160b0bbd);border-radius:5px}
+.movel #placar{font-size:15px;white-space:normal}
+.movel #textoJogo{font:12px/1.3 system-ui;margin:5px 0 1px}
+.movel #mesa-real strong,.movel #mesa-real small{display:none}
+.movel #mesa-real [data-reset]{position:fixed;left:var(--esq);bottom:var(--baseHUD);margin:0;background:var(--pele);border:var(--borda);padding:0 10px;border-radius:6px;font-size:14px}
+.movel #mesa-real [data-pr]:not([hidden]){display:flex;position:fixed;bottom:calc(56px + var(--baseHUD));left:var(--esq);right:var(--dir);justify-content:center;gap:4px}
+.movel #mesa-real [data-pr] button{background:#472517;font-size:14px;padding:0 8px}
+.movel[data-jogo="1"][data-lugar="1"] #dica{left:calc(var(--esq) + 112px);bottom:calc(var(--baseHUD) + 7px);text-align:right}
+.movel #jogo #guardar,.movel #jogo #lance{position:fixed;bottom:var(--baseHUD);right:var(--dir);min-width:94px}
+.movel #jogo #guardar{right:calc(var(--dir) + 102px)}
+.movel[data-jogo="1"]:is([data-lugar="3"],[data-lugar="7"]) #dica{display:none}
+.movel #ritmo{bottom:var(--baseHUD);width:min(385px,calc(100vw - var(--esq) - var(--dir)));--base:54px;--via:clamp(53px,17dvh,150px)}
+.movel[data-fim="1"] #ritmo{display:none}
+.movel[data-jogo="1"]:is([data-lugar="8"],[data-lugar="9"]):not([data-fim="1"]) #disparo{display:block;position:absolute;bottom:var(--baseHUD);right:var(--dir)}
+.movel[data-jogo="1"]:is([data-lugar="8"],[data-lugar="9"]) #dica{right:calc(var(--dir) + 131px);text-align:left;bottom:calc(var(--baseHUD) + 9px)}
+.movel #marco{position:fixed;left:var(--esq);bottom:calc(var(--baseHUD) + 51px);width:min(240px,calc(100vw - var(--dir) - var(--esq) - 127px))}
+.movel #medidor{height:10px;overflow:visible}
+.movel #contagem{font-size:13px}
+@media(max-width:480px){
+ .movel #linha button{padding:0 10px;font-size:14px}
+ .movel #musica #faixa{font-size:13px;padding:0 3px}
+ .movel #fala{font-size:14px}.movel #lugar{font-size:15px}
+ .movel #placar{font-size:14px}
+ .movel #jogo #textoJogo{font-size:12px}
+}
+@media(max-width:360px){
+ .movel:not([data-jogo="1"]) #bolsa{display:none}
+ .movel #linha button{padding:0 8px;font-size:13px}
+ .movel #musica #suave{padding:0 7px}
+ .movel[data-jogo="1"] #ouro{top:calc(var(--top) + 52px);right:var(--dir)}
+ .movel[data-jogo="1"] #jogo,.movel #mesa-real{width:calc(100vw - var(--esq) - var(--dir) - 123px)}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .movel #musica{left:calc(var(--esq) + 206px);right:calc(var(--dir) + 154px);top:var(--top);justify-content:center}
+ .movel #fala,.movel #nota{max-width:min(358px,100%);font-size:14px}
+ .movel #ritmo{--via:clamp(44px,16dvh,85px);--base:48px;width:min(350px,55vw)}
+ .movel #ritmo .compasso{height:23px}
+ .movel[data-jogo="1"] #jogo,.movel #mesa-real{width:min(225px,29vw);padding:6px 8px}
+ .movel[data-jogo="1"][data-lugar="7"] #textoJogo{display:none}
+ .movel[data-jogo="1"][data-lugar="7"][data-fim="1"] #textoJogo{display:block}
+ .movel[data-jogo="1"][data-lugar="1"] #dica{max-width:24vw;left:auto}
+ .movel #torpor{top:calc(var(--top) + 52px)}
+ .movel #hud nav{max-width:calc(100vw - var(--esq) - var(--dir) - var(--pad) - 8px)}
+ .movel #folha{padding:17px 25px}.movel #folha .selo{display:none}.movel #folha h1{font-size:23px}.movel #folha h2{font-size:19px}.movel #folha p{margin:4px auto;font-size:14px}
+}
+@media(orientation:landscape) and (max-width:710px){
+ .movel #voltar{font-size:0}.movel #musica{left:calc(var(--esq) + 32px)}
+ .movel #bolsa{display:none}.movel #musica{right:calc(var(--dir) + 91px)}
+}
+</style>
 <section id="edital" hidden role="dialog" aria-modal="true" aria-labelledby="procurado">
  <div id="folha">
   <span class="orn">✦ &nbsp; A Gralha de Ouro &nbsp; ✦</span>
@@ -142,6 +248,7 @@ A Gralha de Ouro<b>Portfólio interativo de Victor</b>
 <script id="repertorio" type="application/json">[["O Assobio da Gralha","audio/01-assobio-da-gralha.mp3"],["O Rei de Freixo","audio/02-rei-de-freixo.mp3"],["Até a Última Gota","audio/03-ate-a-ultima-gota.mp3"],["O Carvalho Marcado","audio/04-carvalho-marcado.mp3"],["Brasas sob a Cinza","audio/05-brasas-sob-a-cinza.mp3"],["Ferro e Malte","audio/06-ferro-e-malte.mp3"],["Orvalho de Prata","audio/07-orvalho-de-prata.mp3"]]</script>
 <script id="combustao" type="application/json">{"fps":24,"flux":[1.33537,1.43,1.43,1.43,1.43,1.43,1.43,1.43,1.39633,1.10804,0.95796,0.97934,1.10179,1.20413,1.20265,1.12278,1.06102,1.07929,1.14767,1.16044,1.02548,0.76764,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.59106,0.74822,0.99851,1.25237,1.37372,1.31022,1.15345,1.04409,1.05315,1.15183,1.24748,1.26696,1.23053,1.23697,1.37941,1.43,1.43,1.43,1.43,1.43,1.20517,1.0219,0.91876,0.80805,0.64482,0.55,0.55,0.55,0.55,0.55,0.57951,0.57521,0.55,0.55,0.55,0.5753,0.63937,0.64542,0.60463,0.57709,0.63112,0.80779,1.0776],"sparks":[[0.270049,0.163165,0.063456,0.474433,1.198492,2.0],[0.030086,-0.048386,0.129481,0.881446,1.344197,3.0],[0.553601,0.024794,-0.223092,0.618344,0.858993,2.0],[0.644527,-0.114441,-0.237215,0.514509,1.05383,3.0],[0.048224,0.04714,-0.37827,1.030159,1.175623,3.0],[0.33763,0.087367,-0.234509,0.988051,0.79701,2.0],[0.240369,-0.135083,-0.328887,0.974512,0.870064,4.0],[0.102579,-0.030219,-0.045786,0.521159,1.247102,3.0],[0.066066,0.016308,0.453781,0.817627,1.406978,2.0],[0.907979,-0.060075,0.255498,0.961323,0.861366,4.0],[0.068951,-0.132331,-0.320024,0.91185,0.834727,3.0],[0.539028,0.145999,0.113604,0.821829,1.379608,2.0],[0.028408,-0.079396,-0.154726,0.582454,1.183725,3.0],[0.768316,0.013303,-0.402335,1.053778,1.232448,4.0],[0.359035,-0.026011,-0.132855,0.560215,0.894079,3.0],[0.530079,0.091603,0.334426,0.841205,0.830844,3.0],[0.472858,-0.085077,-0.362184,0.992905,1.277883,4.0],[0.814995,-0.145623,0.148845,0.639711,1.089036,2.0],[0.488724,0.019339,0.409783,0.677901,0.719713,4.0],[0.170921,0.024409,-0.302808,0.518978,1.253755,4.0],[0.51835,0.082605,0.06767,0.451934,1.292685,4.0],[0.37093,-0.033836,-0.231788,0.646463,0.946626,3.0],[0.094898,0.022446,0.054306,0.894375,0.748407,4.0],[0.243608,-0.112653,0.196392,0.538157,1.08298,2.0],[0.025247,-0.105739,0.147715,0.891527,0.872714,2.0],[0.329364,-0.061599,-0.407778,0.984272,1.088734,3.0],[0.660828,-0.045904,-0.328691,0.797773,1.406672,3.0],[0.623439,-0.049491,-0.366986,0.448396,1.170304,4.0],[0.980828,-0.035654,0.059789,0.599439,1.023505,3.0],[0.954298,-0.080035,0.035753,0.918419,1.272543,4.0],[0.500248,-0.059571,-0.130726,1.004046,0.917162,2.0],[0.551386,0.136791,-0.207239,0.543598,1.012818,2.0],[0.398913,0.120839,-0.014819,0.812128,0.673368,4.0],[0.233924,0.029646,0.059048,1.030361,0.956424,2.0],[0.967424,-0.092424,0.127514,0.460674,1.162985,4.0],[0.767741,0.107476,0.02722,0.98726,1.055224,2.0],[0.280064,0.045006,0.179414,0.764899,1.072084,4.0],[0.185186,-0.049493,-0.183217,0.906,0.928859,3.0],[0.446505,-0.029839,0.251881,0.954062,0.907888,3.0],[0.075256,0.028617,0.002949,0.938236,1.318726,2.0],[0.817097,0.050986,-0.355475,0.926984,1.431242,3.0],[0.494869,0.134976,0.326883,0.661209,0.686148,4.0],[0.025066,-0.116592,-0.037238,1.032492,0.889004,2.0],[0.363775,0.028939,0.345709,0.596285,0.978948,4.0],[0.103131,-0.128657,0.008762,0.684866,0.940429,4.0],[0.294606,-0.102026,0.267746,0.845141,1.268507,2.0],[0.267819,0.026851,0.136191,0.783775,0.812367,4.0],[0.976025,-0.094579,0.0342,0.551451,1.07949,2.0],[0.990817,-0.024474,-0.313757,0.594213,0.800633,4.0],[0.118159,0.099041,-0.405308,0.945704,1.271229,3.0],[0.417715,0.065823,-0.015794,0.56761,0.85791,2.0],[0.083653,0.126607,-0.155929,0.429463,1.010684,4.0],[0.138915,-0.097809,-0.335429,0.74279,1.000093,2.0],[0.506568,-0.03981,0.166866,0.868544,1.146868,3.0],[0.725524,0.053273,0.451726,0.645749,1.41723,4.0],[0.816077,0.060421,0.120058,0.736174,0.7973,2.0],[0.334999,-0.023167,-0.186863,0.516589,1.214211,3.0],[0.805891,0.113135,-0.086084,0.677574,0.922631,3.0],[0.854896,-0.141579,-0.405459,0.558257,0.958921,2.0],[0.423563,0.118947,-0.456919,0.95769,0.866801,2.0],[0.678437,0.047426,-0.412585,0.933122,0.792409,2.0],[0.545862,0.106376,0.404594,0.973974,1.03605,3.0],[0.302383,-0.054948,0.067256,0.812573,0.861733,3.0],[0.560279,0.157312,-0.373261,1.021342,0.783696,2.0]]}</script>
 <script id="stock" type="application/json">{"stone":"mapas/stone.webp","stoneN":"mapas/stoneN.webp","wood":"mapas/wood.webp","woodN":"mapas/woodN.webp","brick":"mapas/brick.webp","brickN":"mapas/brickN.webp","vinyl":"mapas/vinyl.webp","vinylN":"mapas/vinylN.webp","metal":"mapas/metal.webp","wear":"mapas/wear.webp","oil":"mapas/oil.webp","luz":"mapas/luz.webp","lar":"mapas/lar.webp","lamparinas":"mapas/lamparinas.webp","velas":"mapas/velas.webp","campo":"mapas/campo.webp"}</script>
+<script id="portateis" type="application/json">{"campo":"mapas/movel/campo.png","lamparinas":"mapas/movel/lamparinas.png","lar":"mapas/movel/lar.png","luz":"mapas/movel/luz.png","velas":"mapas/movel/velas.png"}</script>
 <script defer src="src/motor.js"></script>
 <script defer src="src/pavios.js"></script>
 <script defer src="src/atmosfera.js"></script>
@@ -170,5 +277,7 @@ A Gralha de Ouro<b>Portfólio interativo de Victor</b>
 <script defer src="src/banda.js"></script>
 <script defer src="src/xadrez.js"></script>
 <script defer src="src/jogos.js"></script>
+<script defer src="src/musica.js"></script>
+<script defer src="src/toque.js"></script>
 <script defer src="src/sala-viva.js"></script>
 </body></html>

@@ -10,7 +10,7 @@ function atelier(T, renderer, world, eye, compact){
  for(let y=0;y<256;y++)for(let x=0;x<256;x++)data[4*(y*256+x)+1]=data[4*(((y+17)&255)*256+((x+37)&255))];
  ctx.putImageData(im,0,0);
  const lut=new T.CanvasTexture(noiseField);lut.generateMipmaps=false;lut.minFilter=lut.magFilter=T.LinearFilter;lut.wrapS=lut.wrapT=T.RepeatWrapping;
- const shade=new T.WebGLRenderTarget(1536,1536,{depthTexture:new T.DepthTexture(1536,1536)});
+ const ss=compact?768:1536,shade=new T.WebGLRenderTarget(ss,ss,{depthTexture:new T.DepthTexture(ss,ss)});
  const moon=String.raw`
   uniform sampler2D uShadow,uNoise;
   uniform vec4 uConcerto,uBardo,uJanelaE,uJanelaD,uDimmer,uLumes,uNotas;
@@ -59,7 +59,7 @@ function atelier(T, renderer, world, eye, compact){
   world.traverse(o=>{if(o.isMesh){cache.push([o,o.frustumCulled,o.visible]);o.frustumCulled=false;if(o.name==='04|window'||o.name.startsWith('fx:'))o.visible=false;}});
   world.overrideMaterial=mat;
   for(let lado of [0,1]){
-   shade.viewport.set(768*lado,0,768,1536);shade.scissor.copy(shade.viewport);shade.scissorTest=true;
+   shade.viewport.set(ss*.5*lado,0,ss*.5,ss);shade.scissor.copy(shade.viewport);shade.scissorTest=true;
    mat.uniforms.lado.value=lado;mat.uniformsNeedUpdate=true;
    renderer.setRenderTarget(shade);renderer.render(world,eye);renderer.setRenderTarget(null)
   }
@@ -84,7 +84,8 @@ function atelier(T, renderer, world, eye, compact){
  uniform float uStep;
  vec3 cell(vec2 uv,float iz,float f){
    vec2 tile=vec2(mod(f,8.)*5.+mod(iz,5.),floor(f/8.)*4.+floor(iz/5.));
-   vec2 xy=(tile+(.5+uv*vec2(79.,87.))/vec2(80.,88.))/vec2(40.,36.);
+   vec2 sizeTile=vec2(textureSize(uCampo,0))/vec2(40.,36.);
+   vec2 xy=(tile+(.5+uv*(sizeTile-1.))/sizeTile)/vec2(40.,36.);
    return textureLod(uCampo,xy,0.).rgb;
  }
  vec3 sampleField(vec3 uvw,float f){
@@ -202,7 +203,7 @@ function atelier(T, renderer, world, eye, compact){
  const plane=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:airUniforms,vertexShader:vs,fragmentShader:fs,depthWrite:false,depthTest:false}));plane.frustumCulled=false;
  function compose(cam,raw,dest,reflect){
   const u=airUniforms,m=cam.projectionMatrix.elements;
-  u.pinhole.value.set(1/m[0],1/m[5]);u.fromEye.value.copy(cam.matrixWorld);u.quality.value=reflect?.48:compact?.714:1;
+  u.pinhole.value.set(1/m[0],1/m[5]);u.fromEye.value.copy(cam.matrixWorld);u.quality.value=reflect?(compact?.29:.48):compact?.59:1;
   u.sceneColor.value=raw.texture;u.sceneZ.value=raw.depthTexture;
   renderer.setRenderTarget(dest);renderer.render(plane,cam)
  }

@@ -6,13 +6,33 @@ Meu portfólio interativo medieval. Aqui, cada jogo ocupa um canto da taverna. P
 
 A Gralha de Ouro é um dos espaços do meu multiverso em construção. Em breve, outras portas vão se abrir.
 
-**Criação e direção criativa integral de Victor** · Teste público R10 · Um jogador
+**Criação e direção criativa integral de Victor** · Teste público R11 · Um jogador
 
 [![A banda durante Ferro e Malte, em uma captura do jogo](taverna.jpg)](https://a-gralha-de-ouro.vercel.app/)
 
 ## Primeira visita
 
-Use um computador com teclado, mouse e WebGL 2. A primeira visita carrega cerca de 34 MB de cenário e código. A música entra sob demanda. Ative o som com **M** ou clique em **Ouvir os músicos**.
+No celular, a página carrega mapas de iluminação mais leves. A primeira visita transfere até cerca de 17 MB de código, cenário e primeira faixa no celular ou 37 MB no computador, antes da compressão do servidor.
+
+## Jogar pelo celular
+
+Use um navegador com WebGL 2. A taverna funciona em pé e deitada. Para jogar no pátio, experimente virar a tela de lado.
+
+- **Caminhar** — Use o controle de madeira à esquerda. Arraste o cenário com o outro dedo para olhar. Aproxime-se das mesas para revelar as ações.
+- **Balcão e palco** — Toque em **Conversar** para ouvir as dicas de Bento em texto. Segure o botão de beber e deslize para cima ou para baixo para dosar a inclinação. No palco, toque em **Trocar** para escolher e em **Show** para deixar uma moeda.
+- **Xadrez** — Toque na peça e depois na casa. Arraste para girar, faça pinça para aproximar e toque na seta circular para recentrar.
+- **Dados** — Toque em **Lançar**. Quando houver pontos na mesa, **Guardar** passa a vez para Ivo.
+- **Canecas** — Toque em um dos quatro números para iniciar. Siga a batida e mantenha o dedo na tecla até o fim das notas longas.
+- **Arco e machado** — Arraste para mirar. Segure **Puxar** ou **Balançar** e solte para lançar. É possível corrigir a mira enquanto segura. Use dois dedos para girar e ampliar a visão.
+- **Sair** — O botão no canto superior direito devolve você ao salão.
+
+A música começa com uma entrada gradual de quatro segundos até 50% do volume do jogo. Se o navegador bloquear o início automático, toque na tela. Use o alto-falante para silenciar ou retomar.
+
+**Luzes pulsantes** — Toque em **Luz de show** junto ao nome da faixa antes de fazer o pedido se preferir a luz suave, sem apagões ou giros rápidos.
+
+## Jogar pelo computador
+
+Use teclado e mouse. **M** alterna o som. A música começa automaticamente quando o navegador permite. Um clique ou uma tecla libera o som nos demais casos.
 
 **Aviso de luzes pulsantes** — Antes de pedir uma música, pressione **L** para usar a luz suave, sem giros, apagões ou pulsos rápidos. Os pedidos começam com luz de show por padrão.
 
