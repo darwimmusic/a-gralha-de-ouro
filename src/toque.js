@@ -10,6 +10,26 @@ function controlesDaGralha({canvas,olhar,mesa,tocar,zoom,recentrar,minis,brinde,
   el.onpointerdown=inicio;el.onpointermove=mover;
   el.onpointerup=fim;el.onlostpointercapture=el.onpointercancel=e=>fim(e,true)
  }
+ // Um toque pode ser o segundo ponteiro enquanto o outro polegar continua andando.
+ // Use pointerup para a ação e descarte apenas o clique compatível desse mesmo gesto.
+ for(const el of document.querySelectorAll('#linha button,#centrar,#musPrev,#musNext,#suave,#lance,#guardar,#fecharCartaz,#mesa-real button')){
+  let pressionado=null,ultimo=-1000;
+  el.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='touch'||pressionado!==null||el.disabled)return;
+   pressionado=e.pointerId;el.setPointerCapture(e.pointerId)
+  });
+  el.addEventListener('pointerup',e=>{
+   if(pressionado!==e.pointerId)return;
+   pressionado=null;ultimo=performance.now();
+   const b=el.getBoundingClientRect();
+   if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)el.click()
+  });
+  el.addEventListener('lostpointercapture',e=>{if(pressionado===e.pointerId)pressionado=null});
+  el.addEventListener('click',e=>{
+   if(e.isTrusted&&e.detail!==0&&performance.now()-ultimo<650){e.preventDefault();e.stopImmediatePropagation()}
+  },true)
+ }
+
  function parar(){
   andando=null;passo.x=passo.z=0;knob.style.transform='none';stick.classList.remove('anda')
  }
